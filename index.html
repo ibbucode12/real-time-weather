@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraWeather — Real-Time Weather</title>
+  <meta name="description" content="Real-time weather app with live city search, 5-day forecast, and beautiful glassmorphism UI." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+</head>
+<body>
+
+  <!-- ── Animated Background ─────────────────── -->
+  <div class="bg-layer" id="bgLayer">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- ── App Wrapper ────────────────────────── -->
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="header glass">
+      <div class="brand"><i class="ph ph-cloud-sun"></i> AuraWeather</div>
+
+      <div class="search-box" id="searchBox">
+        <i class="ph ph-magnifying-glass s-icon"></i>
+        <input id="cityInput" type="text" placeholder="Search city, state, country..." autocomplete="off" />
+        <button id="searchBtn">Search</button>
+        <!-- Live suggestions -->
+        <ul class="dropdown" id="suggestList"></ul>
+        <!-- History dropdown -->
+        <div class="dropdown hist-drop" id="histDrop">
+          <div class="hist-top">
+            <span><i class="ph ph-clock-counter-clockwise"></i> Recent</span>
+            <button id="clearHistBtn">Clear</button>
+          </div>
+          <ul id="histList"></ul>
+        </div>
+      </div>
+
+      <div class="hdr-controls">
+        <button class="icon-btn" id="geoBtn" title="My Location"><i class="ph ph-crosshair"></i></button>
+        <div class="unit-toggle">
+          <button id="btnC" class="active">°C</button>
+          <button id="btnF">°F</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" title="Toggle Theme"><i class="ph ph-sun"></i></button>
+      </div>
+    </header>
+
+    <!-- WELCOME SCREEN -->
+    <section class="welcome" id="welcome">
+      <div class="welcome-icon"><i class="ph ph-cloud-sun"></i></div>
+      <h1>Welcome to AuraWeather</h1>
+      <p>Type any city name above to get live weather instantly.</p>
+      <div class="chips">
+        <span>Try:</span>
+        <button class="chip" data-q="Chennai">Chennai</button>
+        <button class="chip" data-q="Mumbai">Mumbai</button>
+        <button class="chip" data-q="Delhi">Delhi</button>
+        <button class="chip" data-q="London">London</button>
+        <button class="chip" data-q="New York">New York</button>
+        <button class="chip" data-q="Tokyo">Tokyo</button>
+        <button class="chip" data-q="Paris">Paris</button>
+      </div>
+    </section>
+
+    <!-- WEATHER CONTENT -->
+    <div class="content hidden" id="content">
+
+      <!-- LEFT: Current Weather -->
+      <aside class="card glass current-card" id="currentCard">
+        <div class="cc-top">
+          <div>
+            <h2 id="cityName">--</h2>
+            <p id="stateCountry" class="muted">--</p>
+          </div>
+          <button class="icon-btn fav-btn" id="favBtn" title="Favorite"><i class="ph ph-heart"></i></button>
+        </div>
+
+        <div class="cc-datetime">
+          <p id="dateStr" class="muted"></p>
+          <p id="timeStr" class="big-time"></p>
+        </div>
+
+        <div class="cc-main">
+          <i id="mainIcon" class="ph ph-cloud cc-icon"></i>
+          <div class="cc-temp"><span id="tempVal">--</span><sup>°</sup></div>
+          <p id="wxDesc" class="wx-desc">--</p>
+          <p class="muted" style="margin-top:.3rem">Feels like <strong id="feelsLike">--</strong>°</p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="cc-stats">
+          <div class="cs"><i class="ph ph-drop-half"></i><div><span class="lbl">Humidity</span><span id="sHum" class="val">--%</span></div></div>
+          <div class="cs"><i class="ph ph-wind"></i><div><span class="lbl">Wind</span><span id="sWind" class="val">-- km/h</span></div></div>
+          <div class="cs"><i class="ph ph-eye"></i><div><span class="lbl">Visibility</span><span id="sVis" class="val">-- km</span></div></div>
+          <div class="cs"><i class="ph ph-gauge"></i><div><span class="lbl">Pressure</span><span id="sPres" class="val">-- hPa</span></div></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Dashboard -->
+      <div class="dashboard">
+
+        <!-- Highlights -->
+        <div class="card glass fade-in" id="hlCard">
+          <p class="sec-title"><i class="ph ph-chart-bar"></i> Today's Highlights</p>
+          <div class="hl-grid">
+
+            <div class="hl-card">
+              <div class="hl-head"><span>Humidity</span><i class="ph ph-drop"></i></div>
+              <h3 id="hlHum">--<small>%</small></h3>
+              <div class="bar"><div id="barHum" class="bar-fill"></div></div>
+            </div>
+
+            <div class="hl-card">
+              <div class="hl-head"><span>Wind Speed</span><i class="ph ph-wind"></i></div>
+              <h3 id="hlWind">--<small> km/h</small></h3>
+              <div class="wind-row">
+                <i class="ph ph-navigation-arrow" id="windArrow"></i>
+                <span id="windDir" class="muted">--</span>
+              </div>
+            </div>
+
+            <div class="hl-card">
+              <div class="hl-head"><span>Visibility</span><i class="ph ph-eye"></i></div>
+              <h3 id="hlVis">--<small> km</small></h3>
+            </div>
+
+            <div class="hl-card">
+              <div class="hl-head"><span>Pressure</span><i class="ph ph-gauge"></i></div>
+              <h3 id="hlPres">--<small> hPa</small></h3>
+            </div>
+
+            <div class="hl-card hl-wide">
+              <div class="hl-head"><span>Sunrise &amp; Sunset</span><i class="ph ph-sun-horizon"></i></div>
+              <div class="sun-row">
+                <div class="sun-item"><i class="ph ph-sun rise-ic"></i><div><span class="lbl">Sunrise</span><strong id="sunRise">--</strong></div></div>
+                <div class="sun-sep"></div>
+                <div class="sun-item"><i class="ph ph-moon-stars set-ic"></i><div><span class="lbl">Sunset</span><strong id="sunSet">--</strong></div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Hourly Forecast -->
+        <div class="card glass fade-in" id="hourlyCard">
+          <p class="sec-title"><i class="ph ph-clock"></i> Hourly Forecast</p>
+          <div class="hourly-scroll" id="hourlyScroll"></div>
+        </div>
+
+        <!-- 5-Day Forecast -->
+        <div class="card glass fade-in" id="dailyCard">
+          <p class="sec-title"><i class="ph ph-calendar-blank"></i> 5-Day Forecast</p>
+          <div id="dailyList"></div>
+        </div>
+
+      </div>
+    </div><!-- /content -->
+
+    <footer>
+      <p>Powered by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> &nbsp;·&nbsp; No API key required &nbsp;·&nbsp; <i class="ph-fill ph-heart" style="color:#ef4444"></i> Vanilla JS</p>
+    </footer>
+
+  </div><!-- /app -->
+
+  <!-- Loading Spinner -->
+  <div class="loader hidden" id="loader">
+    <div class="spinner"></div>
+    <p>Fetching weather...</p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast">
+    <i class="ph ph-warning-circle"></i>
+    <span id="toastMsg">Error</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
